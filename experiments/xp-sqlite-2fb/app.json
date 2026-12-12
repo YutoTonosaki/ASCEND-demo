@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "ASCEND SQLite XP Lab",
+    "slug": "ascend-xp-sqlite-lab",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "plugins": ["expo-sqlite"],
+    "ios": { "bundleIdentifier": "lab.ascend.xpsqlite" },
+    "android": { "package": "lab.ascend.xpsqlite" },
+    "web": { "output": "single" }
+  }
+}

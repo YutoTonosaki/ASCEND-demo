@@ -1,6 +1,7 @@
 import type { StorageAdapter } from "./index";
 import { withStorageQueue } from "./queue";
 import { readSessionData } from "./session-repository";
+import { reconcileXP, type XPReconciliation } from "../xp/ledger";
 import { parseXPData, type XPData } from "../xp/activation";
 
 export const XP_KEY = "ascend.experience.v1";
@@ -16,6 +17,24 @@ export class XPRepository {
     return withStorageQueue(this.adapter, async () =>
       parseXPData(await this.adapter.read(XP_KEY)),
     );
+  }
+
+  reconcile(): Promise<XPReconciliation> {
+    return withStorageQueue(this.adapter, async () => {
+      const data = parseXPData(await this.adapter.read(XP_KEY));
+      if (!data.activation) throw new Error("XP activation required");
+      const sessions = await readSessionData(this.adapter);
+      const result = reconcileXP(data, sessions);
+      const serialized = JSON.stringify(result.data);
+      if (serialized !== JSON.stringify(data)) {
+        await this.adapter.write(XP_KEY, serialized);
+        const confirmed = parseXPData(await this.adapter.read(XP_KEY));
+        if (JSON.stringify(confirmed) !== serialized)
+          throw new Error("XP ledger readback mismatch. Please retry.");
+        return { ...result, data: confirmed };
+      }
+      return result;
+    });
   }
 
   activate(): Promise<XPData> {

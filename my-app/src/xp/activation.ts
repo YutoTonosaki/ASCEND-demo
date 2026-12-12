@@ -1,12 +1,12 @@
 import type { XPActivation } from "./types";
 
 /** Activation only. XP awards and balances are outside Phase XP-2A. */
-export interface XPData {
+export interface XPActivationData {
   version: 1;
   activation: XPActivation | null;
 }
 
-export function parseXPData(raw: string | null): XPData {
+export function parseActivationData(raw: string | null): XPActivationData {
   if (raw === null) return { version: 1, activation: null };
   const value: unknown = JSON.parse(raw);
   if (!value || typeof value !== "object" || Array.isArray(value))
@@ -29,3 +29,6 @@ export function parseXPData(raw: string | null): XPData {
   ) throw new Error("Invalid XP activation. Saved data has been preserved.");
   return { version: 1, activation: { activatedAt: at, excludedSessionIds: [...ids] } };
 }
+
+export { parseLedger as parseXPData } from "./ledger";
+export type { XPData } from "./ledger";
