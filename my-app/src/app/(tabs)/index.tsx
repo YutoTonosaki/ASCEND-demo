@@ -1,3 +1,4 @@
+import { XPHome } from "@/components/xp/progression";
 import { useLocalization } from "@/localization";
 import { HomeSeason } from "@/components/career/seasons";
 import { useGrowth } from "@/growth/provider";
@@ -38,6 +39,7 @@ export default function Home() {
         </Panel>
       )}
       <CoinBalance />
+      <XPHome />
       <Panel>
         <WeeklyTraining />
         <Button

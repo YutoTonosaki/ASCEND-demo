@@ -1,3 +1,4 @@
+import { WorkoutXP } from "../xp/progression";
 import { useLocalization } from "@/localization";
 import { useSeasons } from "@/seasons/provider";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -324,6 +325,7 @@ export function SessionSummary({
         </Text>
       </Panel>
       <WorkoutRewards sessionId={session.id} />
+      <WorkoutXP sessionId={session.id} />
       <SessionProgressionSection key={session.id} sessionId={session.id} />
       {session.exercises.map((entry) => (
         <Panel key={entry.id} title={l.exercise(entry.exercise)}>

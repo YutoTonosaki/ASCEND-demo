@@ -1,5 +1,39 @@
 import type { en } from "./en";
 export const ja = {
+  "xp.title": "トレーニングXP",
+  "xp.level": "Level {level}",
+  "xp.total": "保存済み累計 · {xp} XP",
+  "xp.inactive": "XP記録は未開始です。通常のトレーニングは利用できます。",
+  "xp.activate": "XP記録を開始",
+  "xp.confirm": "XP記録の開始を確定",
+  "xp.activationExplanation":
+    "確定した時点からXP記録を開始します。完了済みのワークアウトには遡って付与しません。履歴・OVR・PR・コインは変わりません。条件を満たすセットごとに15 XP、完了日ごとに最大60 XPです。",
+  "xp.policy": "対象セットごとに15 XP・完了日ごとに最大60 XP。",
+  "xp.loading": "XPを読み込み中…",
+  "xp.processing": "保存済みデータからXPを処理中…",
+  "xp.saved": "XP記録を保存しました。",
+  "xp.noEligible":
+    "XP条件（5回以上または20秒以上）を満たすセットはありません。ワークアウトは保存済みです。",
+  "xp.cap":
+    "この完了日は60 XPの上限に達しています。ワークアウト単独の獲得額を示すものではありません。",
+  "xp.receiptNote":
+    "日次上限を共有するXP記録です。以下の累計には他のワークアウトも含まれ、今回単独の獲得XPではありません。",
+  "xp.excluded": "XP記録開始前に完了したワークアウトです。",
+  "xp.pending": "XPは復旧処理待ちです。ワークアウトは保存済みです。",
+  "xp.unavailable":
+    "XPを確認できません。保存済みワークアウトには影響しません。再試行できます。",
+  "xp.migration":
+    "既存XPデータの移行が必要です。元データを保持し、新規XP処理を停止しています。",
+  "xp.corrupt":
+    "XP保存データの形式または整合性を確認できません。元データを保持し、処理を停止しています。",
+  "xp.conflict":
+    "XPの根拠データに確認が必要です。保存済みXPを保持し、影響する日の処理を停止しています。",
+  "xp.sessionUnavailable":
+    "ワークアウト履歴の読み込みが完了していないため、XPの開始・復旧を待機しています。",
+  "xp.retry": "XPを再試行",
+  "xp.stale": "最後に確認できた値です。最新のXP状態は未確認です。",
+
+
   "ratingDetails.show": "小数の詳細を見る",
   "ratingDetails.hide": "小数の詳細を閉じる",
   "ratingDetails.region": "{area} · {value} · {status}",

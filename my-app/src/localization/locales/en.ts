@@ -1,4 +1,38 @@
 export const en = {
+  "xp.title": "TRAINING XP",
+  "xp.level": "Level {level}",
+  "xp.total": "Confirmed total · {xp} XP",
+  "xp.inactive": "XP tracking is not active. Workouts continue normally.",
+  "xp.activate": "ACTIVATE XP",
+  "xp.confirm": "CONFIRM XP ACTIVATION",
+  "xp.activationExplanation":
+    "XP tracking starts when you confirm. Previously completed workouts earn no retrospective XP. History, OVR, PR and Coins stay unchanged. Eligible sets earn 15 XP, up to 60 XP per completion day.",
+  "xp.policy": "15 XP per eligible set · maximum 60 XP per completion day.",
+  "xp.loading": "Loading XP…",
+  "xp.processing": "Processing saved XP…",
+  "xp.saved": "XP record saved.",
+  "xp.noEligible":
+    "No sets met the XP requirements: at least 5 reps or 20 seconds. The workout is saved.",
+  "xp.cap":
+    "This completion day has reached the 60 XP cap. This is not a per-workout award amount.",
+  "xp.receiptNote":
+    "Saved under the shared daily cap. The total below includes other workouts; it is not this workout’s XP.",
+  "xp.excluded": "This workout was completed before XP tracking began.",
+  "xp.pending": "XP is pending recovery. Your workout is saved.",
+  "xp.unavailable":
+    "XP could not be confirmed. Saved workouts are unaffected. Retry when available.",
+  "xp.migration":
+    "Existing XP data requires migration. It has been preserved; new XP processing is blocked.",
+  "xp.corrupt":
+    "XP storage is unsupported or inconsistent. Data is preserved; processing is blocked.",
+  "xp.conflict":
+    "Some XP evidence needs review. Confirmed awards are preserved; affected days remain blocked.",
+  "xp.sessionUnavailable":
+    "Workout history has not loaded successfully. XP activation and recovery are paused.",
+  "xp.retry": "RETRY XP",
+  "xp.stale": "Last confirmed value. The latest XP state is unavailable.",
+
+
   "ratingDetails.show": "VIEW FRACTIONAL DETAILS",
   "ratingDetails.hide": "HIDE FRACTIONAL DETAILS",
   "ratingDetails.region": "{area} · {value} · {status}",

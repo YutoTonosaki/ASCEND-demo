@@ -5,7 +5,7 @@ import { XP_KEY } from "../../storage/xp-repository";
 import { parseXPData } from "../activation";
 import { newId } from "../../training/plans";
 import { canonical, sha256 } from "../v3/codec";
-import { project } from "./evidence";
+import { project, fingerprint, eligible } from "./evidence";
 import { check, XPValidationError, type LabDatabase } from "./database";
 import {
   SQLiteXPRepository,
@@ -53,7 +53,15 @@ function authority(raw: string): Authority {
   );
   return v;
 }
-/** Explicit production boundary. Never constructed by app startup or UI in XP-2F-C. */
+export type SessionXPState =
+  | { kind: "inactive" | "excluded" | "pending" | "conflict" }
+  | { kind: "saved"; eligibleSets: number; dayXP: number };
+export interface XPTiming {
+  operation: string;
+  queueWaitMs: number;
+  workMs: number;
+}
+/** Durable production boundary; UI can submit only identities, never actual evidence. */
 export class ProductionXPRepository {
   private db: LabDatabase | null = null;
   private sql: SQLiteXPRepository | null = null;
@@ -61,7 +69,23 @@ export class ProductionXPRepository {
     private adapter: StorageAdapter<string>,
     private open: () => Promise<LabDatabase>,
     private clock = () => new Date().toISOString(),
+    private onTiming?: (timing: XPTiming) => void,
   ) {}
+  private queued<T>(operation: string, work: () => Promise<T>): Promise<T> {
+    const queuedAt = performance.now();
+    return withStorageQueue(this.adapter, async () => {
+      const started = performance.now();
+      try {
+        return await work();
+      } finally {
+        this.onTiming?.({
+          operation,
+          queueWaitMs: started - queuedAt,
+          workMs: performance.now() - started,
+        });
+      }
+    });
+  }
   private async connection(): Promise<LabDatabase> {
     if (!this.db) {
       const db = await this.open();
@@ -158,13 +182,13 @@ export class ProductionXPRepository {
     }
   }
   load(): Promise<ProductionXPState> {
-    return withStorageQueue(this.adapter, () => this.stateLocked());
+    return this.queued("load", () => this.stateLocked());
   }
   inspect(): Promise<ProductionXPState> {
     return this.load();
   }
   prepare(): Promise<ProductionXPState> {
-    return withStorageQueue(this.adapter, async () => {
+    return this.queued("prepare", async () => {
       const state = await this.stateLocked();
       if (
         state.kind !== "uninitialized" &&
@@ -247,7 +271,7 @@ export class ProductionXPRepository {
     });
   }
   activate(): Promise<XPActivation> {
-    return withStorageQueue(this.adapter, async () => {
+    return this.queued("activate", async () => {
       await this.ready();
       const current = await this.sql!.read();
       // A repeat uses the original boundary even if the clock or history is unavailable.
@@ -283,7 +307,7 @@ export class ProductionXPRepository {
     });
   }
   reconcile(): Promise<Reconciliation> {
-    return withStorageQueue(this.adapter, async () => {
+    return this.queued("reconcile", async () => {
       await this.ready();
       const sessions = await readSessionData(this.adapter);
       const known = await this.db!.transaction(
@@ -312,7 +336,7 @@ export class ProductionXPRepository {
   }
   apply(sessionIds: readonly string[]): Promise<Reconciliation> {
     const ids = [...new Set(sessionIds)];
-    return withStorageQueue(this.adapter, async () => {
+    return this.queued("apply", async () => {
       await this.ready();
       const sessions = await readSessionData(this.adapter);
       return this.confirmAward(
@@ -320,7 +344,6 @@ export class ProductionXPRepository {
           ids.map((id) => {
             const session = sessions.completed.find((s) => s.id === id);
             if (!session) return { kind: "missing" as const, sessionId: id };
-            project(session);
             return { kind: "session" as const, session };
           }),
         ),
@@ -335,14 +358,57 @@ export class ProductionXPRepository {
     );
     return { ...result, state: saved };
   }
+  /** Read-only receipt verification; no reconciliation or historical attribution. */
+  sessionState(sessionId: string): Promise<SessionXPState> {
+    return this.queued("sessionState", async () => {
+      await this.ready();
+      const state = await this.sql!.read();
+      if (!state.activatedAt) return { kind: "inactive" };
+      const excluded = await this.db!.transaction(
+        (tx) =>
+          tx.all("SELECT 1 FROM xp_excluded_sessions WHERE session_id=?", [
+            sessionId,
+          ]),
+        true,
+      );
+      if (excluded.length) return { kind: "excluded" };
+      const data = await readSessionData(this.adapter);
+      const session = data.completed.find((s) => s.id === sessionId);
+      if (!session || session.status !== "completed")
+        return { kind: "pending" };
+      if (session.completedAt < state.activatedAt) return { kind: "excluded" };
+      const saved = await this.sql!.receipt(sessionId);
+      if (!saved) return { kind: "pending" };
+      if (
+        !session.completionContext ||
+        fingerprint(project(session)) !== fingerprint(saved)
+      )
+        return { kind: "conflict" };
+      const rows = await this.db!.transaction(
+        (tx) =>
+          tx.all<{ amount: number; issues: number }>(
+            `SELECT amount,(SELECT COUNT(*) FROM xp_quarantine_issues WHERE local_day=?) AS issues FROM xp_daily_awards WHERE local_day=?`,
+            [saved.completion.localDay, saved.completion.localDay],
+          ),
+        true,
+      );
+      check(rows.length === 1, "Missing XP day");
+      if (rows[0].issues) return { kind: "conflict" };
+      return {
+        kind: "saved",
+        eligibleSets: saved.sets.reduce((n, s) => n + eligible(s), 0),
+        dayXP: rows[0].amount,
+      };
+    });
+  }
   audit(): Promise<Summary> {
-    return withStorageQueue(this.adapter, async () => {
+    return this.queued("audit", async () => {
       await this.ready();
       return this.sql!.audit();
     });
   }
   close(): Promise<void> {
-    return withStorageQueue(this.adapter, async () => {
+    return this.queued("close", async () => {
       if (this.db) await this.db.close();
       this.db = null;
       this.sql = null;

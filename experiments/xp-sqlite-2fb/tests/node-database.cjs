@@ -2,7 +2,7 @@ const { DatabaseSync } = require('node:sqlite');
 const { serialize, checkLabName } = require('../src/database.ts');
 class NodeLabDatabase {
   constructor(path, name, options={}) {
-    checkLabName(name);this.name=name;this.path=path;this.closed=false;this.trace=[];this.fail=options.fail??null;this.afterCommit=options.afterCommit??null;
+    (options.authorizeName??checkLabName)(name);this.name=name;this.path=path;this.closed=false;this.trace=[];this.fail=options.fail??null;this.afterCommit=options.afterCommit??null;
     this.connection=new DatabaseSync(path,{timeout:250});
     this.connection.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=250; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;');
     if(this.connection.prepare('PRAGMA foreign_keys').get().foreign_keys!==1)throw Error('foreign keys off');

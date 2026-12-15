@@ -1,3 +1,4 @@
+import { XPProvider } from "@/xp/provider";
 import { LocalizationProvider } from "@/localization";
 import { DarkTheme, ThemeProvider, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -32,26 +33,28 @@ export default function RootLayout() {
         <LocalizationProvider>
           <TrainingProvider>
             <SessionProvider>
-              <CoachProvider>
-                <GrowthProvider>
-                  <CareerProvider>
-                    <SeasonsProvider>
-                      <RewardsProvider>
-                        <ShopProvider>
-                          <MatchProvider>
-                            <GrowthPresentationProvider>
-                              <StatusBar style="light" />
-                              <Stack screenOptions={{ headerShown: false }}>
-                                <Stack.Screen name="(tabs)" />
-                              </Stack>
-                            </GrowthPresentationProvider>
-                          </MatchProvider>
-                        </ShopProvider>
-                      </RewardsProvider>
-                    </SeasonsProvider>
-                  </CareerProvider>
-                </GrowthProvider>
-              </CoachProvider>
+              <XPProvider>
+                <CoachProvider>
+                  <GrowthProvider>
+                    <CareerProvider>
+                      <SeasonsProvider>
+                        <RewardsProvider>
+                          <ShopProvider>
+                            <MatchProvider>
+                              <GrowthPresentationProvider>
+                                <StatusBar style="light" />
+                                <Stack screenOptions={{ headerShown: false }}>
+                                  <Stack.Screen name="(tabs)" />
+                                </Stack>
+                              </GrowthPresentationProvider>
+                            </MatchProvider>
+                          </ShopProvider>
+                        </RewardsProvider>
+                      </SeasonsProvider>
+                    </CareerProvider>
+                  </GrowthProvider>
+                </CoachProvider>
+              </XPProvider>
             </SessionProvider>
           </TrainingProvider>
         </LocalizationProvider>

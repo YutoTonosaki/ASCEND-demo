@@ -18,11 +18,22 @@ interface SessionContextValue {
   retry: () => Promise<void>;
   reset: () => Promise<void>;
   commit: (command: SessionCommand) => Promise<SessionData>;
+  subscribeCompleted: (listener: (id: string) => void) => () => void;
 }
 const Context = createContext<SessionContextValue | null>(null);
 export function SessionProvider({ children }: PropsWithChildren) {
   const [repository] = useState(
     () => new SessionRepository(localStorageAdapter),
+  );
+  const [completionListeners] = useState(() => new Set<(id: string) => void>());
+  const subscribeCompleted = useCallback(
+    (listener: (id: string) => void) => {
+      completionListeners.add(listener);
+      return () => {
+        completionListeners.delete(listener);
+      };
+    },
+    [completionListeners],
   );
   const [data, setData] = useState<SessionData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -62,9 +73,23 @@ export function SessionProvider({ children }: PropsWithChildren) {
     async (command: SessionCommand) => {
       const next = await repository.commit(command);
       setData(next);
+      if (
+        command.type === "confirm" &&
+        next.active === null &&
+        next.completed.some((s) => s.id === command.sessionId)
+      ) {
+        // Notification cannot turn a durably successful Workout into a failure.
+        for (const listener of completionListeners) {
+          try {
+            listener(command.sessionId);
+          } catch {
+            /* Independent subscriber. */
+          }
+        }
+      }
       return next;
     },
-    [repository],
+    [repository, completionListeners],
   );
   async function reset() {
     try {
@@ -77,7 +102,9 @@ export function SessionProvider({ children }: PropsWithChildren) {
     }
   }
   return (
-    <Context.Provider value={{ data, error, retry, reset, commit }}>
+    <Context.Provider
+      value={{ data, error, retry, reset, commit, subscribeCompleted }}
+    >
       {children}
     </Context.Provider>
   );
